@@ -1,0 +1,8 @@
+{
+  "name": "Gobus Nyabugogo",
+  "description": "Premier digital transit management and booking platform for Rwanda's travel hub.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
