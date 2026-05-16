@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { 
   Bell, Navigation, MapPin, Calendar, 
@@ -15,7 +15,16 @@ import { cn } from '../lib/utils';
 import { Link } from 'react-router-dom';
 
 export default function Booking() {
-  const [selectedSeats, setSelectedSeats] = useState<number[]>([12, 13]);
+  const [selectedSeats, setSelectedSeats] = useState<number[]>([]);
+  const [occupiedSeats, setOccupiedSeats] = useState<number[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/routes/1/seats')
+      .then(res => res.json())
+      .then(data => setOccupiedSeats(data))
+      .catch(err => console.error('Failed to fetch occupied seats', err));
+  }, []);
 
   const toggleSeat = (i: number) => {
     if (isOccupied(i)) return;
@@ -24,8 +33,32 @@ export default function Booking() {
     );
   };
 
+  const handleBooking = async () => {
+    if (selectedSeats.length === 0) return;
+    setIsSubmitting(true);
+    try {
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          routeId: '1',
+          seats: selectedSeats,
+          passengerName: 'Guest User'
+        })
+      });
+      const data = await response.json();
+      alert(`Booking Successful! ID: ${data.bookingId}`);
+      window.location.href = '/';
+    } catch (err) {
+      console.error('Booking failed', err);
+      alert('Booking failed. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const isSelected = (i: number) => selectedSeats.includes(i);
-  const isOccupied = (i: number) => i % 7 === 0 || i % 5 === 0;
+  const isOccupied = (i: number) => occupiedSeats.includes(i);
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
@@ -106,8 +139,12 @@ export default function Booking() {
                       <ShieldCheck size={20} />
                       <span className="text-xs font-bold uppercase tracking-widest">Secured by RIPS Rwanda</span>
                    </div>
-                   <button className="w-full md:w-auto px-12 py-4 bg-white text-black font-black rounded-full shadow-xl hover:scale-105 active:scale-95 transition-all">
-                      Confirm & Pay {(selectedSeats.length * 7000).toLocaleString()} RWF
+                   <button 
+                     onClick={handleBooking}
+                     disabled={selectedSeats.length === 0 || isSubmitting}
+                     className="w-full md:w-auto px-12 py-4 bg-white text-black font-black rounded-full shadow-xl hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                   >
+                      {isSubmitting ? 'Processing...' : `Confirm & Pay ${(selectedSeats.length * 7000).toLocaleString()} RWF`}
                    </button>
                 </div>
               </div>

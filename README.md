@@ -2,19 +2,45 @@
 <img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
 </div>
 
-# Run and deploy your AI Studio app
+# Gobus - Rwanda Transit Hub
 
-This contains everything you need to run your app locally.
+A modern, fullstack bus booking platform for Rwanda, connecting travelers from Nyabugogo Terminal to the rest of the country.
 
-View your app in AI Studio: https://ai.studio/apps/3007a92c-d01e-4b4e-a8c2-05459979ee66
+## Features
 
-## Run Locally
+- **Real-time Bus Search**: Find schedules for inter-city travel.
+- **Seat Selection**: Interactive bus layout for picking your preferred seat.
+- **Authentication**: Secure login/signup flow.
+- **Fullstack Integration**: Express.js backend with proxy integration.
 
-**Prerequisites:**  Node.js
+## Getting Started
 
+### Prerequisites
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- Node.js (v18+)
+- npm
+
+### Installation
+
+1. Clone the repository
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+### Running the App
+
+Run both the frontend (Vite) and backend (Express) concurrently:
+
+```bash
+npm run dev
+```
+
+- Frontend: `http://localhost:3000`
+- Backend API: `http://localhost:3001`
+
+## Tech Stack
+
+- **Frontend**: React 19, Vite, Tailwind CSS, Framer Motion, Lucide React
+- **Backend**: Node.js, Express
+- **Tooling**: TypeScript, Concurrently, tsx

@@ -14,6 +14,8 @@ import Landing from './pages/Landing';
 import Dashboard from './pages/Dashboard';
 import Verification from './pages/Verification';
 import Booking from './pages/Booking';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
 
 export default function App() {
   return (
@@ -40,6 +42,8 @@ function AppRoutes() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/verification" element={<Verification />} />
           <Route path="/booking" element={<Booking />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
         </Routes>
       </motion.div>
     </AnimatePresence>

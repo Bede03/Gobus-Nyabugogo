@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { 
   Search, MapPin, Calendar, Users, 
@@ -12,10 +12,23 @@ import {
   Ticket
 } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { POPULAR_ROUTES } from '../constants';
+import { POPULAR_ROUTES as STATIC_ROUTES } from '../constants';
 import { Link } from 'react-router-dom';
+import { Route } from '../types';
 
 export default function Landing() {
+  const [routes, setRoutes] = useState<Route[]>([]);
+
+  useEffect(() => {
+    fetch('/api/routes')
+      .then(res => res.json())
+      .then(data => setRoutes(data))
+      .catch(err => {
+        console.error('Failed to fetch routes, using static data', err);
+        setRoutes(STATIC_ROUTES);
+      });
+  }, []);
+
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
       {/* Mesh Background */}
@@ -38,7 +51,7 @@ export default function Landing() {
           </div>
           <div className="flex items-center gap-4">
             <button className="text-sm font-bold text-primary px-4 py-2 hover:bg-white/5 rounded-lg transition-all hidden md:block">Language</button>
-            <button className="bg-primary text-white px-6 py-2 rounded-lg text-sm font-bold hover:shadow-lg shadow-primary/20 transition-all">Sign In</button>
+            <Link to="/login" className="bg-primary text-white px-6 py-2 rounded-lg text-sm font-bold hover:shadow-lg shadow-primary/20 transition-all inline-block">Sign In</Link>
             <div className="hidden lg:flex items-center gap-2 ml-2">
               <button className="p-2 text-white/40 hover:bg-white/5 rounded-full transition-colors"><Bell size={20} /></button>
               <button className="p-2 text-white/40 hover:bg-white/5 rounded-full transition-colors"><HelpCircle size={20} /></button>
@@ -159,17 +172,21 @@ export default function Landing() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 auto-rows-[250px]">
              {/* Big route card */}
              <div className="md:col-span-2 md:row-span-2 group relative rounded-[2rem] overflow-hidden shadow-lg cursor-pointer">
-                <img src={POPULAR_ROUTES[0].image} alt={POPULAR_ROUTES[0].name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                <div className="absolute bottom-8 left-8">
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70 mb-2 block">{POPULAR_ROUTES[0].tag}</span>
-                  <h3 className="text-2xl font-black text-white">{POPULAR_ROUTES[0].name}</h3>
-                  <p className="text-white/80">{POPULAR_ROUTES[0].duration} • Starting {POPULAR_ROUTES[0].price}</p>
-                </div>
+                {routes[0] && (
+                  <>
+                    <img src={routes[0].image} alt={routes[0].name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                    <div className="absolute bottom-8 left-8">
+                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70 mb-2 block">{routes[0].tag || 'Daily Express'}</span>
+                      <h3 className="text-2xl font-black text-white">{routes[0].name}</h3>
+                      <p className="text-white/80">{routes[0].duration} • Starting {routes[0].price}</p>
+                    </div>
+                  </>
+                )}
              </div>
              
              {/* Small cards */}
-             {POPULAR_ROUTES.slice(1).map((route, i) => (
+             {routes.slice(1).map((route, i) => (
                 <div key={route.id} className="relative group rounded-[2rem] overflow-hidden shadow-lg cursor-pointer">
                    <img src={route.image} alt={route.name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
